@@ -1,0 +1,18 @@
+node_modules/
+.env
+.env.*
+!.env.example
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+/allure-report/
+/allure-results/
+/reports/
+/custom-report/
+/testdata/CPC_logindata.xlsx
+/testdata/CPC_logindata.csv
+/testdata/CPC_logindata.json
+/testdata/CPC_Submit claim.xlsx
+/testdata/~$*

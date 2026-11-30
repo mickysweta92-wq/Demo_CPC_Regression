@@ -1,0 +1,42 @@
+import "dotenv/config";
+import { test as base } from "@playwright/test";
+import { allure } from "allure-playwright";
+import { ClaimSubmissionPage } from "../pages/ClaimSubmissionPage";
+import { CpcPage } from "../pages/CpcPage";
+import { ClaimsSubmittedPage } from "../pages/ClaimsSubmittedPage";
+import { EarningsSummaryPage } from "../pages/EarningsSummaryPage";
+
+type CpcFixtures = {
+  allureSuite: void;
+  claimSubmissionPage: ClaimSubmissionPage;
+  cpcPage: CpcPage;
+  claimsSubmittedPage: ClaimsSubmittedPage;
+  earningsSummaryPage: EarningsSummaryPage;
+};
+
+export const test = base.extend<CpcFixtures>({
+  allureSuite: [
+    async ({}, use, testInfo) => {
+      const suite = testInfo.tags.includes("@regression")
+        ? "Regression"
+        : testInfo.tags.includes("@sanity")
+          ? "Sanity"
+          : "Smoke";
+      await allure.parentSuite(suite);
+      await use();
+    },
+    { auto: true },
+  ],
+  claimSubmissionPage: async ({ page }, use) => {
+    await use(new ClaimSubmissionPage(page));
+  },
+  cpcPage: async ({ page }, use) => {
+    await use(new CpcPage(page));
+  },
+  claimsSubmittedPage: async ({ page }, use) => {
+    await use(new ClaimsSubmittedPage(page));
+  },
+  earningsSummaryPage: async ({ page }, use) => {
+    await use(new EarningsSummaryPage(page));
+  },
+});
