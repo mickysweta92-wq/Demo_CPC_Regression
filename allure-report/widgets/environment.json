@@ -1,0 +1,1 @@
+[{"values":["Clone UAT"],"name":"Environment"},{"values":["https://cpc-portal-cloned.prm-uat.com"],"name":"Application URL"},{"values":["Google Chrome"],"name":"Browser"},{"values":["Playwright"],"name":"Automation Framework"},{"values":["Windows"],"name":"Operating System"}]
