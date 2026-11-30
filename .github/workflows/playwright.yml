@@ -2,9 +2,9 @@ name: 🎭 Playwright Tests
 
 on:
   push:
-    branches: [main, development, master]
+    branches: [development]
   pull_request:
-    branches: [main, development, master]
+    branches: [development]
   workflow_dispatch:
     inputs:
       test_suite:
