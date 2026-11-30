@@ -1,0 +1,20 @@
+services:
+  playwright-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: playwright-cpc
+    working_dir: /app
+    env_file:
+      - .env
+    environment:
+      CI: "1"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - ./reports:/app/reports
+      - ./allure-results:/app/allure-results
+      - ./allure-report:/app/allure-report
+      - ./custom-report:/app/custom-report
+      - ./test-results:/app/test-results
+    command: ["all"]

@@ -1,0 +1,37 @@
+# Dependencies
+node_modules
+
+# Environment and secrets
+.env
+.env.*
+
+# Test artifacts
+test-results
+reports
+allure-results
+allure-report
+custom-report
+playwright-report
+
+# Documentation and prompts
+docs/
+prompts/
+*.md
+
+# CI/CD and platform-specific config
+Jenkinsfile
+env_setup.bat
+docker-compose.yml
+
+# Playwright and IDE caches
+.playwright/
+.playwright-cli/
+.playwright-mcp/
+.vscode/
+
+# Version control
+.git
+.gitignore
+.github
+.claude
+.commandcode
