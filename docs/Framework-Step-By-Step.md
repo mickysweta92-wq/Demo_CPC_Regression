@@ -805,7 +805,7 @@ Make sure you have **Docker Desktop** installed:
 
 | File                   | What It Does                                                                                                                                           |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Dockerfile`           | Defines the Docker image — starts from `playwright:v1.62.0-noble`, installs npm dependencies, copies source code, sets up the entrypoint.              |
+| `Dockerfile`           | Defines the Docker image — starts from `playwright:v1.65.1-noble`, installs npm dependencies, copies source code, sets up the entrypoint.              |
 | `docker-compose.yml`   | Orchestrates the container — tells Docker which image to build, which files to mount, which environment variables to use, and which test suite to run. |
 | `docker-entrypoint.sh` | A smart script that translates a simple suite name (like `sanity` or `api`) into the correct `npm run` command. You never need to edit this.           |
 | `.dockerignore`        | Tells Docker which files to skip when building the image (e.g., `node_modules`, `.env`, old reports). Keeps the image small and secure.                |
@@ -814,8 +814,10 @@ Make sure you have **Docker Desktop** installed:
 ## `Dockerfile`
 
 ```text
-# Base image with Playwright v1.62.0, Node.js, and system dependencies
-FROM mcr.microsoft.com/playwright:v1.62.0-noble
+# Base image aligned with the project's @playwright/test v1.65.1 dependency
+FROM mcr.microsoft.com/playwright:v1.65.1-noble
+
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
 # Set working directory
 WORKDIR /app
@@ -824,7 +826,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install project dependencies (clean install — respects package-lock.json)
-RUN npm ci
+RUN npm ci && npx playwright install chrome
 
 # Copy the rest of the project source
 COPY . .
@@ -836,13 +838,11 @@ RUN mkdir -p /app/reports /app/custom-report /app/allure-results /app/allure-rep
 ENV CI=true
 
 # Point to the Playwright browsers bundled in the base image
-ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
-
 # Make the entrypoint script executable
 RUN chmod +x /app/docker-entrypoint.sh
 
 # Use the entrypoint so the suite name argument is handled automatically
-ENTRYPOINT ["/app/docker-entrypoint.sh"]
+ENTRYPOINT ["/bin/sh", "/app/docker-entrypoint.sh"]
 
 # Default: run all tests
 CMD ["all"]
@@ -856,8 +856,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: playwright-opencart
-    container_name: playwright-opencart-tests
+    image: playwright-cpc
     working_dir: /app
     env_file:
       - .env
@@ -886,17 +885,20 @@ services:
 
 ```text
 
-set -e
+#!/bin/sh
+set -eu
 
 SUITE="${1:-all}"
 
 case "$SUITE" in
   all)
-    shift 2>/dev/null || true
+    if [ "$#" -gt 0 ]; then
+      shift
+    fi
     echo "==> Running ALL tests (args: $@)"
     exec npx playwright test "$@"
     ;;
-  sanity|regression|web|api|master|e2e|datadriven)
+  sanity|regression|web|api|master|e2e|datadriven|smoke)
     shift
     echo "==> Running '$SUITE' tests (args: $@)"
     exec npm run "test:${SUITE}" -- "$@"
@@ -904,7 +906,7 @@ case "$SUITE" in
   *)
     echo "Error: Unknown test suite '$SUITE'"
     echo ""
-    echo "Usage: $0 {all|sanity|regression|web|api|master|e2e|datadriven} [playwright-args...]"
+    echo "Usage: $0 {all|sanity|regression|web|api|master|e2e|datadriven|smoke} [playwright-args...]"
     echo ""
     echo "Available test suites:"
     echo "  all         Run all tests (default)"
@@ -915,6 +917,7 @@ case "$SUITE" in
     echo "  master      Run master tests  (@master)"
     echo "  e2e         Run e2e tests     (@e2e)"
     echo "  datadriven  Run data-driven tests (@datadriven)"
+    echo "  smoke       Run smoke tests (@smoke)"
     exit 1
     ;;
 esac
@@ -931,6 +934,7 @@ node_modules
 #  Environment & secrets
 .env
 .env.example
+.env.*
 
 #  Test artifacts (bind-mounted at runtime, not part of the image)
 test-results
@@ -979,7 +983,7 @@ docker-compose.yml
 
 **2. Install Dependencies:** Installs project dependencies using npm ci.
 
-**3. Install Playwright Browsers & Dependencies:** Installs Playwright browsers and copies the .env.example file to .env if it doesn't exist.
+**3. Install Playwright Browsers:** Installs the Chrome browser used by the configured `Smoke` project. This Windows pipeline does not need to copy `.env.example`; it sets the test URL directly.
 
 **4. Run Playwright Tests:** Executes the selected Playwright test suite with the specified browser and mode (headless or headed).
 
@@ -991,6 +995,8 @@ docker-compose.yml
 
 ### `Jenkinsfile (Windows)`
 
+The runnable Windows pipeline is maintained in the repository-root `Jenkinsfile`. The current Playwright config has one enabled project named `Smoke`, which uses Chrome.
+
 ```
 pipeline {
   agent any
@@ -1001,13 +1007,13 @@ pipeline {
   parameters {
     choice(
       name: 'TEST_SUITE',
-      choices: ['test:master', 'test:sanity', 'test:regression', 'test:e2e', 'test:api', 'test:web', 'test:datadriven'],
+      choices: ['test:master', 'test:sanity', 'test:regression', 'test:e2e', 'test:api', 'test:web', 'test:datadriven', 'test:smoke'],
       description: 'Select the test suite to run'
     )
     choice(
       name: 'BROWSER',
-      choices: ['chromium', 'firefox', 'webkit'],
-      description: 'Select the browser for tests'
+      choices: ['Smoke'],
+      description: 'Select a configured Playwright project'
     )
     choice(
       name: 'MODE',
@@ -1018,6 +1024,8 @@ pipeline {
   environment {
     NODE_ENV = 'test'
     CI = '1'
+    TEST_ENVIRONMENT = 'Clone UAT'
+    WEB_APP_URL = 'https://cpc-portal-cloned.prm-uat.com/login'
   }
   stages {
     stage('🔄 Checkout') {
@@ -1032,8 +1040,7 @@ pipeline {
     }
     stage('🤖 Install Playwright Browsers & Dependencies') {
       steps {
-        powershell 'npx playwright install --with-deps'
-        powershell 'Copy-Item .env.example .env -ErrorAction SilentlyContinue'
+        powershell 'npx playwright install chrome'
       }
     }
 
@@ -1084,14 +1091,9 @@ pipeline {
               <a href="${env.BUILD_URL}Custom_20Test_20Report">Open Custom Report</a>
             </p>
         """,
-        to: "pavanoltraining@gmail.com",
+        to: "mickysweta92@gmail.com",
         mimeType: "text/html"
       )
-    }
-    success {
-      script {
-        powershell 'Remove-Item -Recurse -Force allure-results'
-      }
     }
   }
 }
@@ -1257,7 +1259,7 @@ pipeline {
             </a>
           </p>
         """,
-        to: "pavanoltraining@gmail.com",
+        to: "mickysweta92@gmail.com",
         mimeType: "text/html"
       )
     }
