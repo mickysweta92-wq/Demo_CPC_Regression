@@ -2,9 +2,9 @@ name: 🎭 Playwright Tests
 
 on:
   push:
-    branches: [master]
+    branches: [main, development, master]
   pull_request:
-    branches: [master]
+    branches: [main, development, master]
   workflow_dispatch:
     inputs:
       test_suite:
@@ -14,19 +14,16 @@ on:
           - test:master
           - test:sanity
           - test:regression
-          - test:e2e
-          - test:api
+          - test:smoke
           - test:web
           - test:datadriven
-        default: "test:e2e"
+        default: "test:master"
       browser:
-        description: "Select browser"
+        description: "Select browser project"
         type: choice
         options:
-          - chromium
-          - firefox
-          - webkit
-        default: "chromium"
+          - Smoke
+        default: "Smoke"
       mode:
         description: "Run mode"
         type: choice
@@ -53,20 +50,22 @@ jobs:
         run: npm ci
 
       - name: 🎭 Install Playwright Browsers
-        run: npx playwright install --with-deps
+        run: npx playwright install chrome
 
       - name: ⚙️ Create .env File
         run: Copy-Item .env.example .env
 
       - name: 🧪 Run Playwright Tests
         run: |
-          $suite = "${{ github.event.inputs.test_suite || 'test:e2e' }}"
-          $browser = "${{ github.event.inputs.browser || 'chromium' }}"
+          $suite = "${{ github.event.inputs.test_suite || 'test:master' }}"
+          $browser = "${{ github.event.inputs.browser || 'Smoke' }}"
           $mode = "${{ github.event.inputs.mode || 'headless' }}"
           $tag = $suite -replace 'test:', ''
-          $browserFlag = "--project=$browser"
-          $modeFlag = if ($mode -eq 'headed') { '--headed' } else { '' }
-          npx playwright test --grep "@$tag" $browserFlag $modeFlag --reporter=dot --output=test-results
+          $args = @('--grep', "@$tag", "--project=$browser", '--output=test-results')
+          if ($mode -eq 'headed') {
+            $args += '--headed'
+          }
+          npx playwright test @args
         env:
           CI: "1"
 
@@ -76,6 +75,7 @@ jobs:
         with:
           name: playwright-report
           path: reports/
+          if-no-files-found: ignore
           retention-days: 30
 
       - name: 📋 Upload Custom Report
@@ -84,6 +84,7 @@ jobs:
         with:
           name: custom-report
           path: custom-report/
+          if-no-files-found: ignore
           retention-days: 30
 
       - name: 📈 Upload Allure Results
@@ -92,4 +93,5 @@ jobs:
         with:
           name: allure-results
           path: allure-results/
+          if-no-files-found: ignore
           retention-days: 30
