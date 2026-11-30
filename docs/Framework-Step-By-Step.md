@@ -814,8 +814,8 @@ Make sure you have **Docker Desktop** installed:
 ## `Dockerfile`
 
 ```text
-# Base image with Playwright v1.62.0, Node.js, and system dependencies
-FROM mcr.microsoft.com/playwright:v1.62.0-noble
+# Base image aligned with the project's @playwright/test v1.65.1 dependency
+FROM mcr.microsoft.com/playwright:v1.65.1-noble
 
 # Set working directory
 WORKDIR /app
@@ -892,11 +892,13 @@ SUITE="${1:-all}"
 
 case "$SUITE" in
   all)
-    shift 2>/dev/null || true
+    if [ "$#" -gt 0 ]; then
+      shift
+    fi
     echo "==> Running ALL tests (args: $@)"
     exec npx playwright test "$@"
     ;;
-  sanity|regression|web|api|master|e2e|datadriven)
+  sanity|regression|web|api|master|e2e|datadriven|smoke)
     shift
     echo "==> Running '$SUITE' tests (args: $@)"
     exec npm run "test:${SUITE}" -- "$@"
@@ -904,7 +906,7 @@ case "$SUITE" in
   *)
     echo "Error: Unknown test suite '$SUITE'"
     echo ""
-    echo "Usage: $0 {all|sanity|regression|web|api|master|e2e|datadriven} [playwright-args...]"
+    echo "Usage: $0 {all|sanity|regression|web|api|master|e2e|datadriven|smoke} [playwright-args...]"
     echo ""
     echo "Available test suites:"
     echo "  all         Run all tests (default)"
@@ -915,6 +917,7 @@ case "$SUITE" in
     echo "  master      Run master tests  (@master)"
     echo "  e2e         Run e2e tests     (@e2e)"
     echo "  datadriven  Run data-driven tests (@datadriven)"
+    echo "  smoke       Run smoke tests (@smoke)"
     exit 1
     ;;
 esac
@@ -931,6 +934,7 @@ node_modules
 #  Environment & secrets
 .env
 .env.example
+.env.*
 
 #  Test artifacts (bind-mounted at runtime, not part of the image)
 test-results
@@ -1084,7 +1088,7 @@ pipeline {
               <a href="${env.BUILD_URL}Custom_20Test_20Report">Open Custom Report</a>
             </p>
         """,
-        to: "pavanoltraining@gmail.com",
+        to: "mickysweta92@gmail.com",
         mimeType: "text/html"
       )
     }

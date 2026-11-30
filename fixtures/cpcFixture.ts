@@ -5,6 +5,7 @@ import { ClaimSubmissionPage } from "../pages/ClaimSubmissionPage";
 import { CpcPage } from "../pages/CpcPage";
 import { ClaimsSubmittedPage } from "../pages/ClaimsSubmittedPage";
 import { EarningsSummaryPage } from "../pages/EarningsSummaryPage";
+import { MyEarningsPage } from "../pages/MyEarningsPage";
 
 type CpcFixtures = {
   allureSuite: void;
@@ -12,6 +13,7 @@ type CpcFixtures = {
   cpcPage: CpcPage;
   claimsSubmittedPage: ClaimsSubmittedPage;
   earningsSummaryPage: EarningsSummaryPage;
+  myEarningsPage: MyEarningsPage;
 };
 
 export const test = base.extend<CpcFixtures>({
@@ -38,5 +40,8 @@ export const test = base.extend<CpcFixtures>({
   },
   earningsSummaryPage: async ({ page }, use) => {
     await use(new EarningsSummaryPage(page));
+  },
+  myEarningsPage: async ({ page }, use) => {
+    await use(new MyEarningsPage(page));
   },
 });

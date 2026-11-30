@@ -1,1 +1,1 @@
-{"reportName":"CPC Playwright Automation Report","testRuns":[],"statistic":{"failed":11,"broken":0,"skipped":15,"passed":2,"unknown":0,"total":28},"time":{"start":1796012560451,"stop":1796016302371,"duration":3741920,"minDuration":0,"maxDuration":16404,"sumDuration":94482}}
+{"reportName":"CPC Playwright Automation Report","testRuns":[],"statistic":{"failed":8,"broken":0,"skipped":28,"passed":2,"unknown":0,"total":38},"time":{"start":1796012560451,"stop":1796035380890,"duration":22820439,"minDuration":0,"maxDuration":16404,"sumDuration":64997}}

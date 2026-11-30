@@ -7,3 +7,11 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+/allure-results/
+/allure-report/
+/custom-report/
+/reports/
+/coverage/
+*.log
+.env.*
+!.env.example
