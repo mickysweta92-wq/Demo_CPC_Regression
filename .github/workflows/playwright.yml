@@ -69,6 +69,39 @@ jobs:
         env:
           CI: "1"
 
+      - name: 🕒 Restore Allure History
+        if: always()
+        uses: actions/cache/restore@v4
+        with:
+          path: allure-history
+          key: allure-history-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            allure-history-${{ github.ref_name }}-
+
+      - name: 📈 Generate Allure Report
+        if: always()
+        run: |
+          if (Test-Path "allure-results") {
+            if (Test-Path "allure-history") {
+              New-Item -ItemType Directory -Path "allure-results/history" -Force | Out-Null
+              Copy-Item "allure-history/*" "allure-results/history/" -Recurse -Force
+            }
+            npm run allure:clean-old-results
+            npx allure generate ./allure-results -o ./allure-report-history --clean
+            if (Test-Path "allure-report-history/history") {
+              New-Item -ItemType Directory -Path "allure-history" -Force | Out-Null
+              Copy-Item "allure-report-history/history/*" "allure-history/" -Recurse -Force
+            }
+            npx allure generate ./allure-results --single-file --report-name "CPC Playwright Automation Report" -o ./allure-report --clean
+          }
+
+      - name: 💾 Save Allure History
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: allure-history
+          key: allure-history-${{ github.ref_name }}-${{ github.run_id }}
+
       - name: 📊 Upload Playwright HTML Report
         if: always()
         uses: actions/upload-artifact@v4
@@ -87,7 +120,16 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-      - name: 📈 Upload Allure Results
+      - name: 📈 Upload Allure Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: 📦 Upload Allure Results
         if: always()
         uses: actions/upload-artifact@v4
         with:
