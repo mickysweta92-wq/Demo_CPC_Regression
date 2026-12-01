@@ -4,7 +4,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
-  timeout: 30 * 1000, //30000 ms(30 secs)
+  timeout: 180 * 1000, // 180s to accommodate UAT latency and 60s login rate-limit cooldowns
+  expect: {
+    timeout: 15 * 1000,
+  },
   testDir: "./tests",
   fullyParallel: true,
   retries: process.env.CI ? 2 : 0,

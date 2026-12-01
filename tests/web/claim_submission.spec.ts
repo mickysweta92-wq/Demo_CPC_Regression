@@ -89,9 +89,9 @@ test("TC016 - Submit a sales claim as PRGCORD @web @master @regression", async (
     7,
     requireRowValue(claimData, "Placement Type"),
   );
-  await claimSubmissionPage.serialNumberField().fill(
-    requireRowValue(claimData, "Serial No"),
-  );
+  const baseSerial = requireRowValue(claimData, "Serial No").replace(/[^a-z0-9]/gi, "");
+  const serialNumber = `${(baseSerial || "SN").slice(0, 2)}${Date.now().toString(36).slice(-6).toUpperCase()}`;
+  await claimSubmissionPage.serialNumberField().fill(serialNumber);
   await claimSubmissionPage.poNumberField().fill(
     requireRowValue(claimData, "Po Number"),
   );
@@ -112,7 +112,6 @@ test("TC016 - Submit a sales claim as PRGCORD @web @master @regression", async (
   await successDialog.getByRole("button", { name: "OK", exact: true }).click();
   await expect(successDialog).toBeHidden();
 
-  const serialNumber = requireRowValue(claimData, "Serial No");
   await claimsSubmittedPage.openFromReportsMenu();
   await expect(page).toHaveURL(/\/claim\/submittedclaims$/);
   await expect(claimsSubmittedPage.heading()).toBeVisible();
