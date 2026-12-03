@@ -1,5 +1,5 @@
 ## 1. Project Overview
-- Project Name: CPC Automation Project
+- Project Name: SPP Automation Project
 - Automation Tool: Playwright
 - Language: TypeScript
 - Test Framework: Playwright Test
@@ -39,11 +39,7 @@
 - Map automation scripts to manual test case IDs.
 - Use the following naming convention:
 
-TC001 - Login with valid credentials
-TC002 - Login with invalid credentials
-TC003 - Logout functionality
-TC004 - Search functionality
-TC005 - Validate mandatory fields
+
 
 ## 6. Test Execution
 - Execute tests using Playwright Test Runner.

@@ -18,7 +18,7 @@ type CpcFixtures = {
 
 export const test = base.extend<CpcFixtures>({
   allureSuite: [
-    async ({}, use, testInfo) => {
+    async ({ }, use, testInfo) => {
       const suite = testInfo.tags.includes("@regression")
         ? "Regression"
         : testInfo.tags.includes("@sanity")
@@ -29,11 +29,13 @@ export const test = base.extend<CpcFixtures>({
     },
     { auto: true },
   ],
-  claimSubmissionPage: async ({ page }, use) => {
-    await use(new ClaimSubmissionPage(page));
-  },
+
   cpcPage: async ({ page }, use) => {
     await use(new CpcPage(page));
+  },
+
+  claimSubmissionPage: async ({ page }, use) => {
+    await use(new ClaimSubmissionPage(page));
   },
   claimsSubmittedPage: async ({ page }, use) => {
     await use(new ClaimsSubmittedPage(page));
