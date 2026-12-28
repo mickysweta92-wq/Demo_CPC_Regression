@@ -131,3 +131,4 @@ test("TC016 - Submit a sales claim as PRGCORD @web @master @regression", async (
   await claimsSubmittedPage.filterByClaimNumber(claimNumber);
   await expect(claimsSubmittedPage.claimRow(claimNumber)).toBeVisible();
 });
+
