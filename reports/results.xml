@@ -1,6 +1,42 @@
-<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="9.990024">
-<testsuite name="web\my_earnings.spec.ts" timestamp="2026-11-30T10:44:39.478Z" hostname="Smoke" tests="1" failures="0" skipped="0" time="7.648" errors="0">
-<testcase name="TC016 - View My Earnings and log out @web @master @regression" classname="web\my_earnings.spec.ts" time="7.648">
+<testsuites id="" name="" tests="14" failures="0" skipped="0" errors="0" time="709.31714">
+<testsuite name="web\claim_submission.spec.ts" timestamp="2026-12-28T09:20:26.934Z" hostname="Smoke" tests="1" failures="0" skipped="0" time="24.374" errors="0">
+<testcase name="TC016 - Submit a sales claim as PRGCORD @web @master @regression" classname="web\claim_submission.spec.ts" time="24.374">
+</testcase>
+</testsuite>
+<testsuite name="web\claims_submitted.spec.ts" timestamp="2026-12-28T09:20:26.934Z" hostname="Smoke" tests="2" failures="0" skipped="0" time="89.18" errors="0">
+<testcase name="TC014 - View the Claims Submitted report as ITA Admin @web @master @smoke" classname="web\claims_submitted.spec.ts" time="10.55">
+</testcase>
+<testcase name="TC015 - View claim details and log out as Canon Admin @web @master @regression" classname="web\claims_submitted.spec.ts" time="78.63">
+</testcase>
+</testsuite>
+<testsuite name="web\cpc_web.spec.ts" timestamp="2026-12-28T09:20:26.934Z" hostname="Smoke" tests="5" failures="0" skipped="0" time="278.07" errors="0">
+<testcase name="TC001 - Login with valid credentials @TC001 @master @sanity" classname="web\cpc_web.spec.ts" time="7.236">
+</testcase>
+<testcase name="TC003 - Logout functionality @TC003 @master @sanity" classname="web\cpc_web.spec.ts" time="140.969">
+</testcase>
+<testcase name="TC004 - Search eligible products @TC004 @master @regression" classname="web\cpc_web.spec.ts" time="96.046">
+</testcase>
+<testcase name="TC008 - Workbook row 6 @TC008 @datadriven @master @regression" classname="web\cpc_web.spec.ts" time="17.765">
+</testcase>
+<testcase name="TC002 - Login with invalid credentials @TC002 @master @sanity" classname="web\cpc_web.spec.ts" time="16.054">
+</testcase>
+</testsuite>
+<testsuite name="web\earnings_summary_roles.spec.ts" timestamp="2026-12-28T09:20:26.934Z" hostname="Smoke" tests="4" failures="0" skipped="0" time="205.111" errors="0">
+<testcase name="TC010 - Earnings Summary for SREP @web @master @regression" classname="web\earnings_summary_roles.spec.ts" time="84.474">
+</testcase>
+<testcase name="TC011 - Earnings Summary for PRGCORD @web @master @regression" classname="web\earnings_summary_roles.spec.ts" time="19.453">
+</testcase>
+<testcase name="TC012 - Earnings Summary for Admin @web @master @regression" classname="web\earnings_summary_roles.spec.ts" time="79.863">
+</testcase>
+<testcase name="TC013 - Earnings Summary for SMGR @web @master @regression" classname="web\earnings_summary_roles.spec.ts" time="21.321">
+</testcase>
+</testsuite>
+<testsuite name="web\earnings_summary.spec.ts" timestamp="2026-12-28T09:20:26.934Z" hostname="Smoke" tests="1" failures="0" skipped="0" time="86.468" errors="0">
+<testcase name="TC009 - View the earnings summary page @web @master @smoke" classname="web\earnings_summary.spec.ts" time="86.468">
+</testcase>
+</testsuite>
+<testsuite name="web\my_earnings.spec.ts" timestamp="2026-12-28T09:20:26.934Z" hostname="Smoke" tests="1" failures="0" skipped="0" time="20.027" errors="0">
+<testcase name="TC016 - View My Earnings and log out @web @master @regression" classname="web\my_earnings.spec.ts" time="20.027">
 </testcase>
 </testsuite>
 </testsuites>
